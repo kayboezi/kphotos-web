@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+
+export const metadata: Metadata = {
+  title: "Trips",
+};
 
 export default async function TripsPage() {
   const trips = await prisma.trip.findMany({

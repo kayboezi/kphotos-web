@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { searchAll, searchResultHref, SEARCH_TYPE_LABELS } from "@/lib/search";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}): Promise<Metadata> {
+  const { q } = await searchParams;
+  return { title: q ? `Suche: ${q}` : "Suche" };
+}
 
 export default async function SearchPage({
   searchParams,

@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PhotoLightboxGrid } from "@/components/PhotoLightboxGrid";
 import { toLightboxPhoto } from "@/lib/photo-display";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const airline = await prisma.airline.findUnique({ where: { slug }, select: { name: true } });
+  return { title: airline?.name ?? "Airline" };
+}
 
 export default async function AirlinePage({
   params,

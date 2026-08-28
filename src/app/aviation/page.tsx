@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { PhotoLightboxGrid } from "@/components/PhotoLightboxGrid";
@@ -8,6 +9,16 @@ const CATEGORIES = [
   { value: "COMMERCIAL", label: "Kommerziell" },
   { value: "PRIVATE", label: "Privat" },
 ] as const;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}): Promise<Metadata> {
+  const { category } = await searchParams;
+  const label = CATEGORIES.find((c) => c.value === category)?.label;
+  return { title: label ? `Aviation — ${label}` : "Aviation" };
+}
 
 export default async function AviationOverviewPage({
   searchParams,

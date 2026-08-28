@@ -1,8 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PhotoLightboxGrid } from "@/components/PhotoLightboxGrid";
 import { toLightboxPhoto } from "@/lib/photo-display";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ tripSlug: string }>;
+}): Promise<Metadata> {
+  const { tripSlug } = await params;
+  const trip = await prisma.trip.findUnique({
+    where: { slug: tripSlug },
+    select: { name: true, description: true },
+  });
+  if (!trip) return {};
+  return { title: trip.name, description: trip.description ?? undefined };
+}
 
 export default async function TripPage({
   params,

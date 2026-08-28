@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { parseMarkdownLite } from "@/lib/markdown-lite";
+
+export const metadata: Metadata = {
+  title: "About",
+};
 
 export default async function AboutPage() {
   const about = await prisma.aboutContent.findUnique({ where: { id: 1 } });

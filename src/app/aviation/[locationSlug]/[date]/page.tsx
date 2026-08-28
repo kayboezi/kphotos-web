@@ -1,8 +1,24 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PhotoLightboxGrid } from "@/components/PhotoLightboxGrid";
 import { toLightboxPhoto } from "@/lib/photo-display";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locationSlug: string; date: string }>;
+}): Promise<Metadata> {
+  const { locationSlug, date } = await params;
+  const location = await prisma.location.findUnique({
+    where: { slug: locationSlug },
+    select: { name: true },
+  });
+  if (!location) return {};
+  const formatted = new Date(date).toLocaleDateString("de-CH");
+  return { title: `${location.name} — ${formatted}` };
+}
 
 export default async function VisitPage({
   params,

@@ -1,8 +1,22 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PhotoLightboxGrid } from "@/components/PhotoLightboxGrid";
 import { toLightboxPhoto } from "@/lib/photo-display";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ icaoCode: string }>;
+}): Promise<Metadata> {
+  const { icaoCode } = await params;
+  const aircraftType = await prisma.aircraftType.findUnique({
+    where: { icaoCode: icaoCode.toUpperCase() },
+    select: { displayName: true },
+  });
+  return { title: aircraftType?.displayName ?? "Flugzeugtyp" };
+}
 
 export default async function AircraftTypePage({
   params,
