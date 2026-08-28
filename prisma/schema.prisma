@@ -1,0 +1,156 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [pg_trgm]
+}
+
+enum PhotoStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum OperatorCategory {
+  MILITARY
+  COMMERCIAL
+  PRIVATE
+  OTHER
+}
+
+/// An airport or place that has been visited for spotting.
+model Location {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  city        String
+  country     String
+  countryCode String
+  latitude    Float?
+  longitude   Float?
+  description String?
+
+  coverPhotoId String? @unique
+  coverPhoto   Photo?  @relation("LocationCoverPhoto", fields: [coverPhotoId], references: [id])
+
+  visits Visit[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([countryCode])
+}
+
+/// A single dated visit to a Location.
+model Visit {
+  id         String   @id @default(cuid())
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  date       DateTime @db.Date
+  note       String?
+
+  photos Photo[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([locationId, date])
+  @@index([date])
+}
+
+/// A non-aviation trip/journey.
+model Trip {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  startDate   DateTime? @db.Date
+  endDate     DateTime? @db.Date
+  description String?
+
+  coverPhotoId String? @unique
+  coverPhoto   Photo?  @relation("TripCoverPhoto", fields: [coverPhotoId], references: [id])
+
+  photos Photo[] @relation("TripPhotos")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AircraftType {
+  id           String  @id @default(cuid())
+  slug         String  @unique
+  icaoCode     String  @unique
+  displayName  String
+  manufacturer String?
+
+  photos Photo[]
+
+  @@index([icaoCode])
+}
+
+model Airline {
+  id       String  @id @default(cuid())
+  slug     String  @unique
+  name     String
+  iataCode String?
+  icaoCode String?
+  country  String?
+
+  photos Photo[]
+}
+
+model Photo {
+  id String @id @default(cuid())
+
+  // Exactly one of visitId / tripId is set (enforced by a hand-added CHECK
+  // constraint in the migration — see prisma/migrations).
+  visitId String?
+  visit   Visit?  @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  tripId  String?
+  trip    Trip?   @relation("TripPhotos", fields: [tripId], references: [id], onDelete: Cascade)
+
+  storageKeyOriginal String
+  storageKeyThumb    String?
+  storageKeyMedium   String?
+  storageKeyLarge    String?
+  width              Int?
+  height             Int?
+  status             PhotoStatus @default(UPLOADING)
+
+  takenAt DateTime?
+  caption String?
+
+  aircraftRegistration String?
+  aircraftTypeId       String?
+  aircraftType         AircraftType?     @relation(fields: [aircraftTypeId], references: [id])
+  airlineId            String?
+  airline              Airline?          @relation(fields: [airlineId], references: [id])
+  operatorCategory     OperatorCategory?
+
+  isHighlight Boolean @default(false)
+  sortOrder   Int     @default(0)
+
+  locationCoverOf Location? @relation("LocationCoverPhoto")
+  tripCoverOf     Trip?     @relation("TripCoverPhoto")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([visitId])
+  @@index([tripId])
+  @@index([aircraftTypeId, visitId])
+  @@index([airlineId, visitId])
+  @@index([isHighlight])
+}
+
+/// Singleton row (id always 1) holding the editable About page content.
+model AboutContent {
+  id              Int      @id @default(1)
+  bioMarkdown     String
+  profilePhotoId  String?
+  updatedAt       DateTime @updatedAt
+}
