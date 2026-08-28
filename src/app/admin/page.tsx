@@ -6,6 +6,7 @@ const SECTIONS = [
   { href: "/admin/trips", label: "Trips" },
   { href: "/admin/aircraft-types", label: "Flugzeugtypen" },
   { href: "/admin/airlines", label: "Airlines" },
+  { href: "/admin/settings", label: "Einstellungen" },
 ];
 
 export default async function AdminDashboardPage() {
