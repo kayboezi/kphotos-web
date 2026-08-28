@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SearchTypeahead } from "@/components/SearchTypeahead";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 {link.label}
               </Link>
             ))}
+            <SearchTypeahead />
           </nav>
         </header>
         <div className="flex-1">{children}</div>
