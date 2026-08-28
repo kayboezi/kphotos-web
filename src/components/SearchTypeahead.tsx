@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SEARCH_TYPE_LABELS, searchResultHref, type SearchResult } from "@/lib/search";
+import { SEARCH_TYPE_LABELS, searchResultHref, type SearchResult } from "@/lib/search-shared";
 
 export function SearchTypeahead() {
   const [query, setQuery] = useState("");

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { searchAll, searchResultHref, SEARCH_TYPE_LABELS } from "@/lib/search";
+import { searchAll } from "@/lib/search";
+import { searchResultHref, SEARCH_TYPE_LABELS } from "@/lib/search-shared";
 
 export async function generateMetadata({
   searchParams,
